@@ -100,12 +100,13 @@ jobs:
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
-          python -m pip install --upgrade kaggle
+          # six: kaggle 2.2.5 imports it but does not declare it as a dependency
+          python -m pip install --upgrade kaggle six
           ./publish/kaggle/kernels/push.sh
 
   fetch-teaser:
     # Major release (X.0.0): the dataset content on DaRUS changed. Download the
-    # small bundle ONCE and hand it to both uploaders as an artifact, so one
+    # small bundle ONCE and hand it to the uploaders as an artifact, so one
     # release costs one DaRUS download. Also runs on manual dispatch, so the
     # teaser chain can be repeated without a new tag (expired artifact, fixed
     # secrets); pypi is skipped on dispatch, hence the always().
@@ -156,7 +157,8 @@ jobs:
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
-          python -m pip install --upgrade kaggle
+          # six: kaggle 2.2.5 imports it but does not declare it as a dependency
+          python -m pip install --upgrade kaggle six
           DDACS_TEASER_SRC="$PWD/data" ./publish/kaggle/upload.sh version
 
   huggingface:
@@ -185,34 +187,3 @@ jobs:
           python -m pip install --upgrade huggingface_hub
           HF_REPO=BaumSebastian/ddacs-teaser DDACS_TEASER_SRC="$PWD/data" \
             ./publish/huggingface/upload.sh
-
-  zenodo:
-    needs: fetch-teaser
-    # not the implicit success(): that checks the transitive needs chain, in
-    # which pypi is skipped on dispatch
-    if: ${{ !cancelled() && needs.fetch-teaser.result == 'success' }}
-    runs-on: ubuntu-latest
-    environment: zenodo
-    steps:
-      - uses: actions/checkout@v5
-
-      - uses: actions/download-artifact@v4
-        with:
-          name: teaser-data
-          path: data/
-
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.11"
-
-      - name: Upload teaser to Zenodo (new-version DRAFT — publish manually)
-        env:
-          ZENODO_API_TOKEN: ${{ secrets.ZENODO_API_TOKEN }}
-        run: |
-          python -m pip install --upgrade requests
-          DDACS_TEASER_SRC="$PWD/data" ./publish/stage_teaser.sh
-          # dataset version, not package version: major tag 4.0.0 -> record version 4.0
-          # No --publish: review the draft on zenodo.org (publication date, text),
-          # then publish it there.
-          TAG="${{ github.ref_name }}"
-          python publish/zenodo/upload.py --version "${TAG%.0}"

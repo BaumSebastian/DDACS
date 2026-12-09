@@ -6,12 +6,15 @@ Publishes the 22 MB sample (manifest + CSV + one simulation + docs) to **Kaggle*
 
 The scripts here are committed and run in CI (`.github/workflows/publish.yml`);
 only `.staging/` is git-ignored. Releases keep the public surfaces fresh
-automatically (secrets live in the repo's `kaggle` / `huggingface` / `zenodo` environments):
+automatically (secrets live in the repo's `kaggle` / `huggingface` environments):
 
-| Release tag | PyPI | Kaggle kernels | Kaggle dataset | Hugging Face | Zenodo |
-|---|---|---|---|---|---|
-| patch/minor (e.g. `3.2.2`) | ✓ | ✓ (regenerated) | — | — | — |
-| major (e.g. `4.0.0`) | ✓ | ✓ | ✓ (one DaRUS fetch, shared) | ✓ | ✓ (new-version draft, publish on the site) |
+| Release tag | PyPI | Kaggle kernels | Kaggle dataset | Hugging Face |
+|---|---|---|---|---|
+| patch/minor (e.g. `3.2.2`) | ✓ | ✓ (regenerated) | — | — |
+| major (e.g. `4.0.0`) | ✓ | ✓ | ✓ (one DaRUS fetch, shared) | ✓ |
+
+Zenodo is not part of CI: on a major release, upload the files manually on
+zenodo.org (step 4 below prepares a new-version draft via the API if preferred).
 
 Order on a major: publish the new version on **DaRUS first**, then push the tag —
 the CI fetch reads DaRUS anonymously at tag time.

@@ -23,10 +23,12 @@ python3 "$HERE/build.py"
 for dir in "$OUT"/*/; do
   echo "=== kaggle kernels push -p $dir ==="
   for attempt in 1 2 3 4 5; do
-    out="$(kaggle kernels push -p "$dir" 2>&1)"; echo "$out"
-    echo "$out" | grep -qi "error" || break
+    # capture without dying under set -e: newer CLIs exit non-zero on errors,
+    # and a failing command substitution would swallow their message entirely
+    rc=0; out="$(kaggle kernels push -p "$dir" 2>&1)" || rc=$?; echo "$out"
+    if [ "$rc" -eq 0 ] && ! echo "$out" | grep -qi "error"; then break; fi
     # only the session cap is transient — anything else will not fix itself
-    echo "$out" | grep -qi "Maximum batch" || { echo "non-retryable push error on $dir" >&2; exit 1; }
+    echo "$out" | grep -qi "Maximum batch" || { echo "non-retryable push error (exit $rc) on $dir" >&2; exit 1; }
     [ "$attempt" -lt 5 ] || { echo "giving up on $dir" >&2; exit 1; }
     echo "session cap hit (attempt $attempt) — waiting 180s for a free slot"
     sleep 180
