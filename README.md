@@ -9,6 +9,7 @@
 [![Documentation](https://readthedocs.org/projects/ddacs/badge/?version=latest)](https://ddacs.readthedocs.io)
 [![DaRUS Repository](https://img.shields.io/badge/repository-DaRUS-green.svg)](https://darus.uni-stuttgart.de/dataset.xhtml?persistentId=doi:10.18419/DARUS-4801)
 [![DOI](https://img.shields.io/badge/DOI-10.18419%2FDARUS--4801-blue.svg)](https://doi.org/10.18419/DARUS-4801)
+[![DaRUS file downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdarus.uni-stuttgart.de%2Fapi%2Fdatasets%2F%3ApersistentId%2Fdownload%2Fcount%3FpersistentId%3Ddoi%3A10.18419%2FDARUS-4801&query=%24.downloadCount&label=DaRUS%20file%20downloads&color=blue)](https://doi.org/10.18419/DARUS-4801)
 [![Paper](https://img.shields.io/badge/paper-MATEC%20Web%20Conf.-red.svg)](https://www.matec-conferences.org/articles/matecconf/abs/2025/02/matecconf_iddrg2025_01090/matecconf_iddrg2025_01090.html)
 
 <div align="center">
