@@ -101,11 +101,14 @@ class DDACSDataset(IterableDataset):
             else _croissant.load(source=source, data_dir=data_dir, spec=spec)
         )
         self._field_specs = self._build_field_specs(ds)
+        from .streaming import _loose_h5_index, _warn_missing
+
         self._h5_index = self._build_h5_index(ds.mapping or {})
+        # Loose `<sim_id>.h5` files (extracted download, processed layer) win
+        # over a zip entry for the same id, as in `streaming.iter_view`.
+        self._h5_index.update(_loose_h5_index(self.data_dir))
         self._sim_ids = self._resolve_sim_ids(sim_ids)
         if sim_ids is not None:
-            from .streaming import _warn_missing
-
             _warn_missing(sim_ids, self._sim_ids, self._h5_index, self.data_dir)
 
     # --- public ------------------------------------------------------------
@@ -135,6 +138,11 @@ class DDACSDataset(IterableDataset):
             for sim_id in my_ids:
                 zip_path = self._h5_index.get(int(sim_id))
                 if zip_path is None:
+                    continue
+                if zip_path.endswith(".h5"):
+                    # Loose file: open directly, no zip indirection.
+                    with h5py.File(zip_path, "r") as f:
+                        yield self._extract_record(f)
                     continue
                 if zip_path != last_path:
                     if last_zf is not None:

@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import zipfile
+
+import numpy as np
 import pytest
 
 torch = pytest.importorskip("torch")
@@ -200,3 +203,81 @@ class TestSharding:
         ds.set_epoch(0)
         assert [float(rec["forming"][0, 0]) for rec in ds] == first
         assert set(first) == self._fingerprints(ds)
+
+
+class TestLooseLayout:
+    """Loose `<sim_id>.h5` files: an extracted download or a processed layer."""
+
+    @pytest.fixture
+    def loose_data_dir(self, synthetic_data_dir, tmp_path):
+        """The synthetic dataset as `ddacs download --extract --remove-zip` leaves it."""
+        out = tmp_path / "ddacs_loose"
+        (out / "h5").mkdir(parents=True)
+        for name in ("process_parameters.csv", "metadata.json"):
+            (out / name).write_bytes((synthetic_data_dir / name).read_bytes())
+        for zp in sorted((synthetic_data_dir / "h5").glob("*.zip")):
+            with zipfile.ZipFile(zp) as zf:
+                zf.extractall(out / "h5")
+        return out
+
+    @staticmethod
+    def _assert_same_records(got, expected):
+        assert len(got) == len(expected)
+        for a, b in zip(got, expected, strict=True):
+            assert a.keys() == b.keys()
+            for key in a:
+                np.testing.assert_array_equal(a[key], b[key])
+
+    def test_index_points_at_loose_files(self, loose_data_dir):
+        ds = DDACSDataset(view="springback-minimal", data_dir=str(loose_data_dir))
+        assert set(ds._h5_index) == {1, 2, 3}
+        assert all(path.endswith(".h5") for path in ds._h5_index.values())
+
+    def test_records_match_zip_layout(self, loose_data_dir, synthetic_data_dir):
+        loose = list(DDACSDataset(view="springback-minimal", data_dir=str(loose_data_dir)))
+        zipped = list(DDACSDataset(view="springback-minimal", data_dir=str(synthetic_data_dir)))
+        assert len(loose) == 3
+        self._assert_same_records(loose, zipped)
+
+    def test_loose_wins_over_zip(self, loose_data_dir, synthetic_data_dir):
+        for zp in (synthetic_data_dir / "h5").glob("*.zip"):
+            (loose_data_dir / "h5" / zp.name).write_bytes(zp.read_bytes())
+        ds = DDACSDataset(view="springback-minimal", data_dir=str(loose_data_dir))
+        assert set(ds._h5_index) == {1, 2, 3}
+        for sim_id, path in ds._h5_index.items():
+            assert path.endswith(
+                f"{sim_id}.h5"
+            ), f"sim {sim_id} resolved to {path!r}; loose layout should win"
+        assert len(list(ds)) == 3
+
+    def test_processed_style_layout(self, synthetic_data_dir, tmp_path):
+        """Zero-padded files directly in data_dir, manifest elsewhere, no CSV."""
+        manifest = tmp_path / "manifest" / "metadata.json"
+        manifest.parent.mkdir()
+        manifest.write_bytes((synthetic_data_dir / "metadata.json").read_bytes())
+        data_dir = tmp_path / "processed"
+        data_dir.mkdir()
+        for sid in (1, 2, 3):
+            with zipfile.ZipFile(synthetic_data_dir / "h5" / f"{sid}.zip") as zf:
+                (data_dir / f"{sid:04d}.h5").write_bytes(zf.read(f"{sid}.h5"))
+
+        ds = DDACSDataset(
+            view="springback-minimal",
+            source=str(manifest),
+            data_dir=str(data_dir),
+            sim_ids=[3, 1],
+        )
+        assert ds._sim_ids == [3, 1]
+        zipped = list(
+            DDACSDataset(
+                view="springback-minimal", data_dir=str(synthetic_data_dir), sim_ids=[1, 3]
+            )
+        )
+        self._assert_same_records(list(ds), zipped[::-1])
+
+    def test_num_workers_sharding_no_duplicates(self, loose_data_dir):
+        ds = DDACSDataset(view="springback-minimal", data_dir=str(loose_data_dir))
+        loader = DataLoader(ds, batch_size=1, num_workers=3)
+        fingerprints = [float(batch["forming"].numpy()[0, 0, 0]) for batch in loader]
+        assert len(fingerprints) == 3, "expected exactly one record per sim_id"
+        assert len(set(fingerprints)) == 3, "no record is served twice"

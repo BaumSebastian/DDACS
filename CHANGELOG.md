@@ -5,6 +5,12 @@ All notable changes to the `ddacs` package are documented here. The format follo
 `bumpver` tags. The dataset itself is versioned on DaRUS (doi:10.18419/DARUS-4801)
 independently of the package; the package major version tracks the dataset major.
 
+## [3.2.4] - 2026-12-14
+
+### Fixed
+- `DDACSDataset` now reads loose `<sim_id>.h5` files like `iter_view`; before, an
+  extracted download or a processed layer yielded no records.
+
 ## [3.2.3] - 2026-08-28"
 
 ### Changed

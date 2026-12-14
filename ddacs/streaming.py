@@ -556,6 +556,35 @@ def _warn_missing(requested, final_ids, h5_index: dict[int, str], data_dir) -> N
         )
 
 
+def _index_dirs(data_dir: Path) -> list[Path]:
+    """Directories scanned for simulation files: ``data_dir/h5/`` first, then ``data_dir``."""
+    dirs = []
+    h5_subdir = data_dir / "h5"
+    if h5_subdir.is_dir():
+        dirs.append(h5_subdir)
+    dirs.append(data_dir)
+    return dirs
+
+
+def _loose_h5_index(data_dir: Path | None) -> dict[int, str]:
+    """Map ``sim_id`` -> path of a loose ``<sim_id>.h5`` file under ``data_dir``.
+
+    ``data_dir/h5/`` is preferred over ``data_dir`` itself; files whose stem is
+    not an integer are skipped. Zero-padded names (``0001.h5``) are accepted.
+    """
+    index: dict[int, str] = {}
+    if data_dir is None:
+        return index
+    for d in _index_dirs(data_dir):
+        for p in d.glob("*.h5"):
+            try:
+                sim_id = int(p.stem)
+            except ValueError:
+                continue
+            index.setdefault(sim_id, str(p))
+    return index
+
+
 def _build_unified_index(data_dir: Path | None) -> dict[int, str]:
     """Map ``sim_id`` -> path of a loose ``.h5`` file or a ``.zip`` archive.
 
@@ -567,25 +596,11 @@ def _build_unified_index(data_dir: Path | None) -> dict[int, str]:
     if data_dir is None:
         return {}
 
-    candidates = []
-    h5_subdir = data_dir / "h5"
-    if h5_subdir.is_dir():
-        candidates.append(h5_subdir)
-    candidates.append(data_dir)
-
-    index: dict[int, str] = {}
-
     # Pass 1: loose .h5 files (preferred).
-    for d in candidates:
-        for p in d.glob("*.h5"):
-            try:
-                sim_id = int(p.stem)
-            except ValueError:
-                continue
-            index.setdefault(sim_id, str(p))
+    index = _loose_h5_index(data_dir)
 
     # Pass 2: zip archives, only for sim_ids we haven't already indexed loose.
-    for d in candidates:
+    for d in _index_dirs(data_dir):
         for p in d.glob("*.zip"):
             try:
                 with zipfile.ZipFile(p) as zf:
