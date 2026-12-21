@@ -12,6 +12,25 @@ ddacs info
 
 <img src="https://raw.githubusercontent.com/BaumSebastian/DDACS/main/docs/images/cli_info.svg" width="900">
 
+### Options
+
+{{ cli_options("info") }}
+
+### Listing the files
+
+`ddacs info --files` lists every file of a dataset version by the name that `ddacs download --files` accepts, with its size and description.
+
+```bash
+# Files of the default version
+ddacs info --files
+
+# Files of another version
+ddacs info --files 2.0
+
+# Piped or redirected, the output is the names only, one per line
+ddacs info --files | grep zip
+```
+
 ## `ddacs download`
 
 Download dataset files from DaRUS.

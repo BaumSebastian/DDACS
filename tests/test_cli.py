@@ -269,6 +269,76 @@ class TestCmdInfo:
         assert "darus" in captured.out.lower()
 
 
+VERSION_WITH_FILES = {
+    "versionNumber": 3,
+    "versionMinorNumber": 0,
+    "files": [
+        {"dataFile": {"id": 3, "filename": "10_19.zip", "filesize": 3000}, "description": "ten"},
+        {"dataFile": {"id": 2, "filename": "9_9.zip", "filesize": 2000}, "description": "nine"},
+        {
+            "dataFile": {
+                "id": 1,
+                "filename": "process_parameters.tab",
+                "filesize": 900,
+                "originalFileName": "process_parameters.csv",
+                "originalFileSize": 1000,
+            },
+            "description": "table",
+        },
+    ],
+}
+
+
+class TestInfoFiles:
+    """Tests for `ddacs info --files`."""
+
+    def test_parser_defaults_to_the_default_version(self):
+        from ddacs.cli import DEFAULT_VERSION, build_parser
+
+        parser = build_parser()
+        assert parser.parse_args(["info"]).files is None
+        assert parser.parse_args(["info", "--files"]).files == DEFAULT_VERSION
+        assert parser.parse_args(["info", "--files", "2.0"]).files == "2.0"
+
+    @patch("ddacs.cli._api_get")
+    def test_piped_output_is_the_names_download_accepts(self, mock_api_get, capsys):
+        mock_api_get.return_value = VERSION_WITH_FILES
+        cmd_info(argparse.Namespace(token=None, files="3.0"))
+
+        # One name per line, in natural order, the csv under its original name.
+        assert capsys.readouterr().out.split("\n") == [
+            "9_9.zip",
+            "10_19.zip",
+            "process_parameters.csv",
+            "",
+        ]
+        assert "versions/3.0?" in mock_api_get.call_args.args[0]
+
+    @patch("ddacs.cli._api_get")
+    def test_terminal_output_is_a_table_with_sizes(self, mock_api_get, monkeypatch):
+        import io
+
+        from rich.console import Console
+
+        mock_api_get.return_value = VERSION_WITH_FILES
+        out = io.StringIO()
+        terminal = Console(file=out, force_terminal=True, width=200, color_system=None)
+        monkeypatch.setattr("ddacs.cli.console", terminal)
+        cmd_info(argparse.Namespace(token=None, files="3.0"))
+
+        text = out.getvalue()
+        assert "Files in version 3.0" in text
+        assert "process_parameters.csv" in text and "1 KB" in text and "table" in text
+        assert "3 files, 6 KB in total." in text
+        assert "ddacs download --files" in text
+
+    @patch("ddacs.cli._api_get")
+    def test_unknown_version_prints_nothing(self, mock_api_get, capsys):
+        mock_api_get.return_value = None
+        cmd_info(argparse.Namespace(token=None, files="9.9"))
+        assert capsys.readouterr().out == ""
+
+
 class TestCmdDownload:
     """Tests for cmd_download command."""
 

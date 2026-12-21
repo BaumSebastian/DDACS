@@ -6,6 +6,7 @@ DDACS (Deep Drawing and Cutting Simulations) dataset hosted on DaRUS.
 
 Usage:
     ddacs info                              # Show dataset info and versions
+    ddacs info --files                      # List the files, as accepted by download --files
     ddacs download                          # Download published files; zips stay zipped
     ddacs download --small                  # Download the small sample bundle
     ddacs download --files a.zip            # Download specific files
@@ -21,6 +22,7 @@ __version__ = "3.2.5"
 
 import argparse
 import os
+import re
 import zipfile
 
 import requests
@@ -142,14 +144,68 @@ def _compute_changes(current_files: set[str], previous_files: set[str]) -> list[
     return changes if changes else ["no changes"]
 
 
-def cmd_info(args: argparse.Namespace, spec: DatasetSpec = DDACS_SPEC) -> None:
+def _natural_key(name: str) -> list:
+    """Sort key that orders ``9_1.zip`` before ``10_1.zip``."""
+    return [int(part) if part.isdigit() else part.lower() for part in re.split(r"(\d+)", name)]
+
+
+def _list_files(version: str, headers: dict[str, str], spec: DatasetSpec = DDACS_SPEC) -> None:
     """
-    Display dataset information and available versions.
+    Print the files of one dataset version, by the names ``download --files`` accepts.
+
+    A terminal gets a table with size and description. When the output is piped or
+    redirected, only the names are printed, one per line.
 
     Args:
-        args: Parsed command-line arguments containing optional token.
+        version: Dataset version string (e.g., "3.0").
+        headers: HTTP headers for API authentication.
+    """
+    endpoint = f"datasets/:persistentId/versions/{version}?persistentId={spec.dataset_doi}"
+    if not console.is_terminal:
+        data = _api_get(endpoint, headers, spec)
+    else:
+        with console.status("[bold blue]Fetching file list..."):
+            data = _api_get(endpoint, headers, spec)
+    if not data:
+        return
+    files = sorted(data.get("files", []), key=lambda f: _natural_key(_get_file_info(f)[0]))
+
+    if not console.is_terminal:
+        for f in files:
+            print(_get_file_info(f)[0])
+        return
+
+    version_str = f"{data.get('versionNumber', '?')}.{data.get('versionMinorNumber', '0')}"
+    table = Table(title=f"Files in version {version_str}", header_style="bold cyan")
+    table.add_column("Filename", no_wrap=True)
+    table.add_column("Size", justify="right", style="green", no_wrap=True)
+    table.add_column("Description", max_width=60)
+    total_bytes = 0
+    for f in files:
+        name, size = _get_file_info(f)
+        total_bytes += size
+        table.add_row(name, format_size(size), f.get("description", "No description"))
+
+    console.print()
+    console.print(table)
+    console.print()
+    console.print(f"{len(files)} files, {format_size(total_bytes)} in total.")
+    console.print(f"Download a selection with '{spec.prog} download --files NAME [NAME ...]'.")
+
+
+def cmd_info(args: argparse.Namespace, spec: DatasetSpec = DDACS_SPEC) -> None:
+    """
+    Display dataset information and available versions, or the files of one version.
+
+    Args:
+        args: Parsed command-line arguments containing optional token and the
+              optional version given to ``--files``.
     """
     headers = {"X-Dataverse-key": args.token} if args.token else {}
+
+    if files_version := getattr(args, "files", None):
+        _list_files(files_version, headers, spec)
+        return
 
     with console.status("[bold blue]Fetching dataset information..."):
         versions = _api_get(
@@ -457,10 +513,19 @@ def build_parser() -> argparse.ArgumentParser:
 
     subparsers = parser.add_subparsers(dest="command", help="Command")
 
-    subparsers.add_parser(
+    info_parser = subparsers.add_parser(
         "info",
         help="Show dataset info and versions",
         description="Display dataset metadata and the available versions with their notes.",
+    )
+    info_parser.add_argument(
+        "--files",
+        nargs="?",
+        const=DEFAULT_VERSION,
+        metavar="VERSION",
+        help="List the files of a dataset version instead "
+        f"(default: {DEFAULT_VERSION}), by the names 'download --files' accepts. "
+        "When the output is piped, only the names are printed, one per line.",
     )
 
     dl_parser = subparsers.add_parser(

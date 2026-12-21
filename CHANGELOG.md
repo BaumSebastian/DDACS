@@ -5,6 +5,13 @@ All notable changes to the `ddacs` package are documented here. The format follo
 `bumpver` tags. The dataset itself is versioned on DaRUS (doi:10.18419/DARUS-4801)
 independently of the package; the package major version tracks the dataset major.
 
+## [Unreleased]
+
+### Added
+- `ddacs info --files [VERSION]` lists the files of a dataset version by the names that
+  `ddacs download --files` accepts, with size and description. Piped or redirected, it
+  prints the names only, one per line.
+
 ## [3.2.5] - 2026-12-21
 
 ### Fixed

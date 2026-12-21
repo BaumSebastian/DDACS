@@ -89,6 +89,9 @@ ddacs download
 
 # Show available versions on DaRUS.
 ddacs info
+
+# List the files of a version, by the names `ddacs download --files` accepts.
+ddacs info --files
 ```
 
 Files land in `./data` by default. The same path is the default for `ddacs.load(data_dir=...)` and `DDACSDataset(data_dir=...)`, so no further configuration is needed.
