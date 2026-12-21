@@ -42,14 +42,21 @@ for col, desc in croissant.process_parameters_descriptions(ds).items():
     print(col, ":", desc)
 ```
 
-`croissant.METADATA_URL` is the permanent DaRUS download URL for `metadata.json`.
+`croissant.METADATA_URL` is the permanent DaRUS download URL for `metadata.json`. When `ddacs.load()` fetches the manifest from there, it takes the download link and checksum of every file from the DaRUS API, so they always belong to the latest dataset version.
 
 ## Without the `ddacs` package
+
+Any Croissant tool can load the dataset from the manifest alone, the files are downloaded from DaRUS through the links in it:
 
 ```python
 import mlcroissant as mlc
 
-ds = mlc.Dataset(jsonld="{{ metadata_url() }}")
-for record in ds.records("springback-minimal"):
+ds = mlc.Dataset(jsonld="https://raw.githubusercontent.com/BaumSebastian/DDACS/main/docs/metadata.json")
+for record in ds.records("process-parameters"):
     ...
 ```
+
+The HDF5 views, for example `springback-minimal`, read from all zips, so `mlcroissant` downloads the full release ({{ total_size() }}) before the first record.
+
+!!! warning "Dataset 3.0: use the manifest from GitHub, not the one on DaRUS"
+    The data files of dataset 3.0 on DaRUS are correct, but the download links inside its `metadata.json` have a form that DaRUS answers with "404 Not Found". The manifest on GitHub has working links. `ddacs download`, `open_h5`, `iter_view` and `DDACSDataset` are not affected.

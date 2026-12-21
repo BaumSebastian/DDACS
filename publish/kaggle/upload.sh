@@ -9,10 +9,11 @@
 #
 # Usage:
 #   ./publish/kaggle/upload.sh create      # first publish
-#   ./publish/kaggle/upload.sh version     # update the existing dataset
+#   ./publish/kaggle/upload.sh version ["what changed"]   # update the existing dataset
 set -euo pipefail
 
 MODE="${1:-create}"
+MESSAGE="${2:-Refine metadata (title, description, column docs)}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"   # publish/kaggle
 PUB="$(cd "$HERE/.." && pwd)"                           # publish/
 STAGE="$PUB/.staging"
@@ -44,7 +45,7 @@ for k in ("id", "title", "subtitle", "description", "keywords", "licenses", "res
 json.dump(cur, open(sys.argv[1], "w"), indent=2, ensure_ascii=False)
 print("merged editable fields into the current metadata")
 PY
-    kaggle datasets version -p "$STAGE" --dir-mode zip -m "Refine metadata (title, description, column docs)"
+    kaggle datasets version -p "$STAGE" --dir-mode zip -m "$MESSAGE"
     ;;
   *) echo "usage: $0 [create|version]" >&2; exit 1 ;;
 esac

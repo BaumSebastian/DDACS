@@ -10,8 +10,8 @@ record id into metadata.json ("record_id") so every later run creates a NEW
 VERSION of the same record (published Zenodo records are immutable; versions
 share one concept DOI).
 
-Files come from publish/.staging (run publish/stage_teaser.sh first, or let
-this script do it). Zenodo has no folders, so the bundle is flattened; the
+Files come from publish/.staging (staged by publish/stage_teaser.sh on
+every run). Zenodo has no folders, so the bundle is flattened; the
 Croissant manifest is uploaded as croissant.json. The teaser README is not
 bundled here: the record description and the PDF preview cover it on Zenodo.
 
@@ -104,8 +104,7 @@ def main() -> None:
     p.add_argument("--version", default=None, help="version string for the record metadata")
     args = p.parse_args()
 
-    if not (STAGE / "data" / "h5" / "258864.zip").is_file():
-        subprocess.run([str(PUB / "stage_teaser.sh")], check=True)
+    subprocess.run([str(PUB / "stage_teaser.sh")], check=True)  # always, staged files can be old
 
     config = json.loads(CONFIG_FILE.read_text())
     metadata = config["metadata"]

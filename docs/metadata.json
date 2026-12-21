@@ -89,7 +89,7 @@
       "@id": "106921_109120.zip",
       "name": "106921_109120.zip",
       "encodingFormat": "application/zip",
-      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/:persistentId?persistentId=doi:10.18419/DARUS-4801/106921_109120.zip",
+      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/565775",
       "md5": "8503733e5ed5aba7cefdc42db38b2cee"
     },
     {
@@ -97,7 +97,7 @@
       "@id": "111321_112266.zip",
       "name": "111321_112266.zip",
       "encodingFormat": "application/zip",
-      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/:persistentId?persistentId=doi:10.18419/DARUS-4801/111321_112266.zip",
+      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/565777",
       "md5": "ba5a5e64aae1bff60ce5792f153185a9"
     },
     {
@@ -105,7 +105,7 @@
       "@id": "256609_258808.zip",
       "name": "256609_258808.zip",
       "encodingFormat": "application/zip",
-      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/:persistentId?persistentId=doi:10.18419/DARUS-4801/256609_258808.zip",
+      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/565785",
       "md5": "1f6f37965ca03a067e6ae1f10be9073a"
     },
     {
@@ -113,7 +113,7 @@
       "@id": "258864.zip",
       "name": "258864.zip",
       "encodingFormat": "application/zip",
-      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/:persistentId?persistentId=doi:10.18419/DARUS-4801/258864.zip",
+      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/565787",
       "md5": "09ad4ee0c258edda14baf7ec69b96529"
     },
     {
@@ -121,7 +121,7 @@
       "@id": "203149_205348.zip",
       "name": "203149_205348.zip",
       "encodingFormat": "application/zip",
-      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/:persistentId?persistentId=doi:10.18419/DARUS-4801/203149_205348.zip",
+      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/565781",
       "md5": "8ca819443f03164d0619e3d7cd4a9cbb"
     },
     {
@@ -129,7 +129,7 @@
       "@id": "205349_207548.zip",
       "name": "205349_207548.zip",
       "encodingFormat": "application/zip",
-      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/:persistentId?persistentId=doi:10.18419/DARUS-4801/205349_207548.zip",
+      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/565783",
       "md5": "5715066293efd8dd986c44033cfac8ef"
     },
     {
@@ -137,7 +137,7 @@
       "@id": "20442_21384.zip",
       "name": "20442_21384.zip",
       "encodingFormat": "application/zip",
-      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/:persistentId?persistentId=doi:10.18419/DARUS-4801/20442_21384.zip",
+      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/566618",
       "md5": "814138dcc873797ebcbdab2a97c5ab71"
     },
     {
@@ -145,7 +145,7 @@
       "@id": "16039_18240.zip",
       "name": "16039_18240.zip",
       "encodingFormat": "application/zip",
-      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/:persistentId?persistentId=doi:10.18419/DARUS-4801/16039_18240.zip",
+      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/565779",
       "md5": "a4f9a5188e6e2931c986f2b41ecc05e7"
     },
     {
@@ -153,7 +153,7 @@
       "@id": "109121_111320.zip",
       "name": "109121_111320.zip",
       "encodingFormat": "application/zip",
-      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/:persistentId?persistentId=doi:10.18419/DARUS-4801/109121_111320.zip",
+      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/565776",
       "md5": "eeeada30cb91341919a94d186f023670"
     },
     {
@@ -161,7 +161,7 @@
       "@id": "261011_261954.zip",
       "name": "261011_261954.zip",
       "encodingFormat": "application/zip",
-      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/:persistentId?persistentId=doi:10.18419/DARUS-4801/261011_261954.zip",
+      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/566619",
       "md5": "effdecf5059c229e68ac390ea37714df"
     },
     {
@@ -169,7 +169,7 @@
       "@id": "395605_397804.zip",
       "name": "395605_397804.zip",
       "encodingFormat": "application/zip",
-      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/:persistentId?persistentId=doi:10.18419/DARUS-4801/395605_397804.zip",
+      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/566623",
       "md5": "30892b5142618b03771ff3ed05598443"
     },
     {
@@ -177,7 +177,7 @@
       "@id": "207549_208494.zip",
       "name": "207549_208494.zip",
       "encodingFormat": "application/zip",
-      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/:persistentId?persistentId=doi:10.18419/DARUS-4801/207549_208494.zip",
+      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/565784",
       "md5": "c88bfa033f84c14e9519549ec6ba80b8"
     },
     {
@@ -185,7 +185,7 @@
       "@id": "304723_306922.zip",
       "name": "304723_306922.zip",
       "encodingFormat": "application/zip",
-      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/:persistentId?persistentId=doi:10.18419/DARUS-4801/304723_306922.zip",
+      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/566620",
       "md5": "2af0164855400c1efad008e9818b9c10"
     },
     {
@@ -193,7 +193,7 @@
       "@id": "306923_309122.zip",
       "name": "306923_309122.zip",
       "encodingFormat": "application/zip",
-      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/:persistentId?persistentId=doi:10.18419/DARUS-4801/306923_309122.zip",
+      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/566621",
       "md5": "4c85078be2fe226a92a8b0401d68ca6b"
     },
     {
@@ -201,7 +201,7 @@
       "@id": "309123_310068.zip",
       "name": "309123_310068.zip",
       "encodingFormat": "application/zip",
-      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/:persistentId?persistentId=doi:10.18419/DARUS-4801/309123_310068.zip",
+      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/566622",
       "md5": "885043ca7f80847ebc7064a4dfae8746"
     },
     {
@@ -209,7 +209,7 @@
       "@id": "397805_400005.zip",
       "name": "397805_400005.zip",
       "encodingFormat": "application/zip",
-      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/:persistentId?persistentId=doi:10.18419/DARUS-4801/397805_400005.zip",
+      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/566624",
       "md5": "d773914af4c72b2a64c6247dd87d7e71"
     },
     {
@@ -217,7 +217,7 @@
       "@id": "400006_400950.zip",
       "name": "400006_400950.zip",
       "encodingFormat": "application/zip",
-      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/:persistentId?persistentId=doi:10.18419/DARUS-4801/400006_400950.zip",
+      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/566625",
       "md5": "7357121c5c423417b9e0e2dd583d5cc2"
     },
     {
@@ -225,7 +225,7 @@
       "@id": "18241_20441.zip",
       "name": "18241_20441.zip",
       "encodingFormat": "application/zip",
-      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/:persistentId?persistentId=doi:10.18419/DARUS-4801/18241_20441.zip",
+      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/566628",
       "md5": "b5dd1a0c7279f605a43d5b246e0ad979"
     },
     {
@@ -233,7 +233,7 @@
       "@id": "rddac.zip",
       "name": "rddac.zip",
       "encodingFormat": "application/zip",
-      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/:persistentId?persistentId=doi:10.18419/DARUS-4801/rddac.zip",
+      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/566636",
       "md5": "413003856d6f6af398f3b0c21386c53b"
     },
     {
@@ -241,7 +241,7 @@
       "@id": "process_parameters_csv",
       "name": "process_parameters.csv",
       "encodingFormat": "text/csv",
-      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/:persistentId?persistentId=doi:10.18419/DARUS-4801/process_parameters.tab",
+      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/566626?format=original",
       "md5": "3e2ec52775b10779725c9d4bc3bf9610"
     },
     {
@@ -249,7 +249,7 @@
       "@id": "258809_261010.zip",
       "name": "258809_261010.zip",
       "encodingFormat": "application/zip",
-      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/:persistentId?persistentId=doi:10.18419/DARUS-4801/258809_261010.zip",
+      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/565786",
       "md5": "35affb4df60e8b9132221d09fb541ad7"
     },
     {
@@ -257,8 +257,8 @@
       "@id": "documentation_pdf",
       "name": "ddacs_documentation.pdf",
       "encodingFormat": "application/pdf",
-      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/:persistentId?persistentId=doi:10.18419/DARUS-4801/ddacs_documentation.pdf",
-      "md5": "49de179b18408ce6e616289519e500a1"
+      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/582424",
+      "md5": "7dd010b39e6b1a0bad563989305d777e"
     },
     {
       "@type": "cr:FileSet",

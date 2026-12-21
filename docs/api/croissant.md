@@ -23,6 +23,8 @@
       members:
         - metadata_url
         - resolve_source
+        - with_live_links
+        - fetch_darus_files
         - field_map
         - process_parameters_descriptions
         - dataset_name

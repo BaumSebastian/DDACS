@@ -36,8 +36,8 @@ SMALL_DOWNLOAD_SIZE = "~22 MB"  # `ddacs download --small` (sample + CSV + manif
 #
 # Preference order:
 #   1. docs/metadata.json   — bundled with the docs build; what RTD uses.
-#                             Version-locked to the git tag; refresh on each
-#                             dataset release: cp <data_dir>/metadata.json docs/.
+#                             Version-locked to the git tag; written on each
+#                             dataset release by `.helper/v3/upload.py manifest`.
 #   2. data/metadata.json   — local developer copy (the data/ symlink); kept
 #                             for backwards compatibility so existing dev
 #                             workflows keep working.

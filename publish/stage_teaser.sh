@@ -12,7 +12,7 @@
 # Notebooks are published separately as Kaggle kernels (publish/kaggle/kernels),
 # so they are intentionally not bundled into the dataset.
 #
-# Source dir holding metadata.json + process_parameters.csv + h5/<id>.zip.
+# Source dir holding process_parameters.csv + h5/<id>.zip (metadata.json comes from docs/).
 # Defaults to ./data; override with DDACS_TEASER_SRC when that symlink is stale.
 # Files are dereferenced on copy. Only .staging/ is git-ignored; the scripts are committed.
 set -euo pipefail
@@ -26,19 +26,20 @@ SRC="${DDACS_TEASER_SRC:-$ROOT/data}"
 rm -rf "$STAGE"
 mkdir -p "$STAGE/data/h5"
 
-# 1. Data bundle — require the three core files to resolve under $SRC.
+# 1. Data bundle: require the two data files to resolve under $SRC.
 missing=()
-for rel in metadata.json process_parameters.csv "h5/${SAMPLE_ID}.zip"; do
+for rel in process_parameters.csv "h5/${SAMPLE_ID}.zip"; do
   [ -e "$SRC/$rel" ] || missing+=("$rel")
 done
 if [ "${#missing[@]}" -ne 0 ]; then
   echo "Missing under SRC='$SRC': ${missing[*]}" >&2
-  echo "Point DDACS_TEASER_SRC at a dir with metadata.json, process_parameters.csv, h5/${SAMPLE_ID}.zip" >&2
+  echo "Point DDACS_TEASER_SRC at a dir with process_parameters.csv, h5/${SAMPLE_ID}.zip" >&2
   echo "(e.g. DDACS_TEASER_SRC=<data source dir> $0)" >&2
   exit 1
 fi
 echo "Staging data from $SRC ..."
-cp -L "$SRC/metadata.json"          "$STAGE/data/metadata.json"
+# The manifest comes from the repo, the copy next to the data can be an older one.
+cp "$ROOT/docs/metadata.json"       "$STAGE/data/metadata.json"
 cp -L "$SRC/process_parameters.csv" "$STAGE/data/process_parameters.csv"
 cp -L "$SRC/h5/${SAMPLE_ID}.zip"    "$STAGE/data/h5/${SAMPLE_ID}.zip"
 
@@ -49,6 +50,20 @@ if [ -e "$SRC/ddacs_documentation.pdf" ]; then
 else
   echo "note: ddacs_documentation.pdf not in $SRC — skipping" >&2
 fi
+
+# Refuse to stage files of another dataset version than the manifest describes.
+python3 - "$STAGE" <<'PY'
+import hashlib, json, sys
+from pathlib import Path
+
+stage = Path(sys.argv[1])
+manifest = json.loads((stage / "data" / "metadata.json").read_text())
+expected = {d["name"]: d.get("md5") for d in manifest["distribution"]}
+staged = [p for p in stage.rglob("*") if p.is_file() and p.name in expected]
+for path in staged:
+    if hashlib.md5(path.read_bytes()).hexdigest() != expected[path.name]:
+        sys.exit(f"{path.name} is not the file described in docs/metadata.json (old dataset version?)")
+PY
 
 # 2. Bundle-level readme (HF's upload overwrites this with the dataset card).
 cp "$PUB/teaser/README.md" "$STAGE/README.md"

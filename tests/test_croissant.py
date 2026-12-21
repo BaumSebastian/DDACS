@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pytest
 
 import ddacs
+from ddacs import croissant
 from ddacs.croissant import _normalize_field_spec, _slicing_to_jsonpath
 
 # ---------------------------------------------------------------------------
@@ -129,3 +133,86 @@ class TestAddView:
         ds = ddacs.load(data_dir=str(synthetic_data_dir))
         out = ddacs.add_view(ds, "tmp", fields={"x": "op10_blank_node_displacement"})
         assert out is ds
+
+
+# ---------------------------------------------------------------------------
+# Download links taken from DaRUS
+# ---------------------------------------------------------------------------
+
+DARUS_LISTING = {
+    "process_parameters.csv": {
+        "url": "https://darus.example/2?format=original",
+        "md5": "b" * 32,
+        "size": 20,
+    },
+}
+
+
+class TestLiveLinks:
+    @pytest.fixture
+    def manifest_path(self, synthetic_data_dir):
+        return synthetic_data_dir / "metadata.json"
+
+    @pytest.fixture
+    def darus(self, monkeypatch):
+        monkeypatch.setattr(croissant, "fetch_darus_files", lambda **kwargs: DARUS_LISTING)
+
+    def test_replaces_link_and_checksum_without_touching_the_input(self, darus, manifest_path):
+        manifest = json.loads(manifest_path.read_text())
+        before = json.dumps(manifest)
+        nodes = {n["name"]: n for n in croissant.with_live_links(manifest)["distribution"]}
+        node = nodes["process_parameters.csv"]
+        assert node["contentUrl"] == "https://darus.example/2?format=original"
+        assert (node["md5"], node["contentSize"]) == ("b" * 32, "20 B")
+        assert json.dumps(manifest) == before
+
+    def test_load_from_darus_uses_live_links(self, darus, monkeypatch, manifest_path):
+        # A remote manifest with dead links, as shipped with dataset 3.0.
+        manifest = json.loads(manifest_path.read_text())
+        manifest["distribution"][0]["contentUrl"] = "https://darus.example/dead"
+        monkeypatch.setattr(
+            croissant, "resolve_source", lambda *a, **k: "https://darus.example/metadata.json"
+        )
+        monkeypatch.setattr(croissant, "_load_jsonld_dict", lambda source: manifest)
+        ds = ddacs.load(data_dir=None)
+        urls = {
+            n.name: n.content_url for n in ds.metadata.distribution if hasattr(n, "content_url")
+        }
+        assert urls["process_parameters.csv"] == "https://darus.example/2?format=original"
+        view = ddacs.add_view(ds, "v", fields={"f": "op10_blank_node_displacement"})
+        assert view is ds
+
+    def test_local_manifest_needs_no_network(self, monkeypatch, synthetic_data_dir):
+        monkeypatch.setattr(
+            croissant, "fetch_darus_files", lambda **kwargs: pytest.fail("contacted DaRUS")
+        )
+        ddacs.load(data_dir=str(synthetic_data_dir))
+
+
+def test_darus_files_links_the_original_csv():
+    """DaRUS converts an uploaded csv to .tab; the manifest needs the file as uploaded."""
+    csv = {
+        "id": 7,
+        "filename": "p.tab",
+        "originalFileName": "p.csv",
+        "md5": "d",
+        "filesize": 9,
+        "originalFileSize": 5,
+    }
+    zip_file = {"id": 8, "filename": "a.zip", "md5": "e", "filesize": 3}
+    files = croissant.darus_files([{"dataFile": csv}, {"dataFile": zip_file}])
+    assert files["p.csv"]["url"].endswith("/datafile/7?format=original")
+    assert files["p.csv"]["size"] == 5
+    assert files["a.zip"]["url"].endswith("/datafile/8") and files["a.zip"]["size"] == 3
+
+
+def test_repository_manifest_links_every_file():
+    """Croissant tools load the data through these links, so each file needs a real one."""
+    path = Path(__file__).resolve().parents[1] / "docs" / "metadata.json"
+    nodes = [
+        n for n in json.loads(path.read_text())["distribution"] if n["@type"] == "cr:FileObject"
+    ]
+    urls = [n["contentUrl"] for n in nodes]
+    assert len(urls) == len(set(urls)) == 22
+    prefix = "https://darus.uni-stuttgart.de/api/access/datafile/"
+    assert all(url.removeprefix(prefix).split("?")[0].isdigit() for url in urls)

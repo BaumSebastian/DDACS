@@ -5,6 +5,23 @@ All notable changes to the `ddacs` package are documented here. The format follo
 `bumpver` tags. The dataset itself is versioned on DaRUS (doi:10.18419/DARUS-4801)
 independently of the package; the package major version tracks the dataset major.
 
+## [Unreleased]
+
+### Fixed
+- `ddacs.load()` takes the download link and checksum of every file from the DaRUS API
+  when it fetches the manifest from DaRUS. The `metadata.json` published with dataset 3.0
+  contains download links that DaRUS answers with "404 Not Found"; the data files are
+  correct.
+- `docs/metadata.json` has working download links and the checksum of the current
+  documentation PDF.
+
+### Added
+- `croissant.with_live_links` and `croissant.fetch_darus_files`.
+- `publish/check_manifest.py` compares the manifest with a local folder, the DaRUS draft
+  or the published files on DaRUS and Zenodo.
+- Publishing: the teaser takes `metadata.json` from the repository and stops if a data
+  file does not match it.
+
 ## [3.2.4] - 2026-12-14
 
 ### Fixed

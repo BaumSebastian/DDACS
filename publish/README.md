@@ -19,6 +19,28 @@ zenodo.org (step 4 below prepares a new-version draft via the API if preferred).
 Order on a major: publish the new version on **DaRUS first**, then push the tag —
 the CI fetch reads DaRUS anonymously at tag time.
 
+## Releasing a dataset version (DaRUS and Zenodo)
+
+```bash
+# 1. DaRUS: upload the data files to the draft
+python .helper/v3/upload.py push
+# 2. DaRUS: build metadata.json from the draft, upload it last, check the draft
+#    (leave out --apply for a preview)
+python .helper/v3/upload.py manifest --version 4.0 --apply
+# 3. review the draft on DaRUS and click Publish once
+# 4. commit docs/metadata.json, then push the release tag
+# 5. Zenodo: upload the teaser files by hand, with docs/metadata.json as croissant.json
+# 6. check both
+python publish/check_manifest.py
+```
+
+`metadata.json` links to the files on DaRUS, and a file gets its link when it is
+uploaded to the draft. So the data files go first, step 2 builds `metadata.json`
+from the draft, uploads it last and checks the draft. All of this is one version.
+
+Never upload `metadata.json` by hand before the data files. If a file is replaced
+after step 2, run step 2 again.
+
 ## Manual upload commands (ad hoc)
 
 ```bash
@@ -54,7 +76,9 @@ That's it. Re-run any of them to update that target.
 
 **`stage_teaser.sh`** builds `publish/.staging/` from `$DDACS_TEASER_SRC`:
 `data/{metadata.json, process_parameters.csv, h5/258864.zip}` + `ddacs_documentation.pdf`
-+ `README.md`. All uploaders call it first.
++ `README.md`. All uploaders call it first. `metadata.json` is always the repo copy
+`docs/metadata.json`, and staging stops if a data file does not have the checksum
+stated in it.
 
 | Command | What it uploads | Notes |
 |---|---|---|

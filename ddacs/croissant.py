@@ -55,6 +55,57 @@ def metadata_url(spec: DatasetSpec = DDACS_SPEC) -> str:
     return _metadata_url_cache[spec.dataset_doi]
 
 
+def darus_files(
+    entries: list[dict[str, Any]], spec: DatasetSpec = DDACS_SPEC
+) -> dict[str, dict[str, Any]]:
+    """Map file name to download url, md5 and size for the ``files`` of a DaRUS version.
+
+    The url uses the numeric file id, the only download form DaRUS serves.
+    """
+    files = {}
+    for entry in entries:
+        data = entry["dataFile"]
+        name = data["filename"]
+        url = f"{spec.darus_base_url}/api/access/datafile/{data['id']}"
+        if data.get("originalFileName"):  # DaRUS lists an ingested csv as .tab
+            name = data["originalFileName"]
+            url += "?format=original"
+        size = data.get("originalFileSize") or data["filesize"]
+        files[name] = {"url": url, "md5": data["md5"], "size": size}
+    return files
+
+
+def fetch_darus_files(
+    version: str = ":latest-published",
+    token: str | None = None,
+    spec: DatasetSpec = DDACS_SPEC,
+) -> dict[str, dict[str, Any]]:
+    """:func:`darus_files` of one dataset version, e.g. ``"3.0"`` or ``":draft"`` (needs a token)."""
+    api = (
+        f"{spec.darus_base_url}/api/datasets/:persistentId/versions/{version}"
+        f"?persistentId={spec.dataset_doi}"
+    )
+    request = urllib.request.Request(api, headers={"X-Dataverse-key": token} if token else {})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        return darus_files(json.load(response)["data"]["files"], spec)
+
+
+def with_live_links(manifest: dict[str, Any], spec: DatasetSpec = DDACS_SPEC) -> dict[str, Any]:
+    """Return a copy of ``manifest`` with the current DaRUS download links.
+
+    Takes link, checksum and size of every file from the latest published version.
+    The manifest published with dataset 3.0 needs this: its links have a form that
+    DaRUS does not serve.
+    """
+    manifest = copy.deepcopy(manifest)
+    files = fetch_darus_files(spec=spec)
+    for node in manifest["distribution"]:
+        live = files.get(node.get("name"))
+        if node.get("@type") == "cr:FileObject" and live:
+            node.update(contentUrl=live["url"], md5=live["md5"], contentSize=f"{live['size']} B")
+    return manifest
+
+
 def __getattr__(name: str):
     # Lazy module attribute (PEP 562): METADATA_URL kept for backward
     # compatibility, now resolving a URL that actually works on DaRUS.
@@ -84,7 +135,7 @@ def resolve_source(
     return metadata_url(spec)
 
 
-def _build_mapping(jsonld: str, data_dir: str | Path) -> dict[str, str] | None:
+def _build_mapping(jsonld: str | dict[str, Any], data_dir: str | Path) -> dict[str, str] | None:
     """Map each ``FileObject`` UUID to a local file inside ``data_dir``.
 
     `mlcroissant` accepts a ``mapping`` dict at :class:`mlc.Dataset` construction
@@ -133,9 +184,12 @@ def load(
     to use those local copies instead of refetching from DaRUS.
 
     Pass ``data_dir=None`` to opt out of local-file discovery and force
-    `mlcroissant` to download via its own cache.
+    `mlcroissant` to download via its own cache. A manifest fetched from DaRUS
+    gets its download links from :func:`with_live_links`.
     """
-    jsonld = resolve_source(source, data_dir, spec=spec)
+    jsonld: str | dict[str, Any] = resolve_source(source, data_dir, spec=spec)
+    if source is None and jsonld.startswith(("http://", "https://")):
+        jsonld = with_live_links(_load_jsonld_dict(jsonld), spec=spec)
     mapping = _build_mapping(jsonld, data_dir) if data_dir is not None else None
     return mlc.Dataset(jsonld=jsonld, mapping=mapping)
 
