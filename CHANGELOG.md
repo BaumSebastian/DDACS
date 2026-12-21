@@ -5,6 +5,13 @@ All notable changes to the `ddacs` package are documented here. The format follo
 `bumpver` tags. The dataset itself is versioned on DaRUS (doi:10.18419/DARUS-4801)
 independently of the package; the package major version tracks the dataset major.
 
+## [Unreleased]
+
+### Added
+- Publishing: a minor or major release (tag `X.Y.0`) gets a release page on GitHub with the
+  changelog section of that version, written by `publish/release_notes.py`.
+- Documentation: the start page shows the DaRUS file download count.
+
 ## [3.3.0] - 2026-12-21
 
 ### Added

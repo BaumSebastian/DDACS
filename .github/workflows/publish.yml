@@ -66,6 +66,32 @@ jobs:
         with:
           skip-existing: true   # re-runs of a release must not fail on already-published files
 
+  github-release:
+    # Minor and major versions (tags X.Y.0) get a release page on GitHub with the
+    # changelog section of that version; patch releases only go to PyPI.
+    if: github.event_name == 'push' && endsWith(github.ref_name, '.0')
+    needs: pypi
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write             # required to create the release page
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Release notes from the changelog
+        run: python3 publish/release_notes.py "$GITHUB_REF_NAME" > release_notes.md
+
+      - name: Create the release page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A re-run updates the page instead of failing on the existing one.
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --notes-file release_notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag \
+              --title "DDACS $GITHUB_REF_NAME" --notes-file release_notes.md
+          fi
+
   # ── Discovery surfaces ───────────────────────────────────────────────────
   # Kernels track every release (they pip-install ddacs at run time on Kaggle);
   # the teaser datasets only change when the DaRUS data does, i.e. on majors.

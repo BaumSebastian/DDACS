@@ -13,6 +13,9 @@ automatically (secrets live in the repo's `kaggle` / `huggingface` environments)
 | patch/minor (e.g. `3.2.2`) | ✓ | ✓ (regenerated) | — | — |
 | major (e.g. `4.0.0`) | ✓ | ✓ | ✓ (one DaRUS fetch, shared) | ✓ |
 
+A minor or major release (tag `X.Y.0`) also gets a release page on GitHub with the
+changelog section of that version, written by `release_notes.py`. Patch releases do not.
+
 Zenodo is not part of CI: on a major release, upload the files manually on
 zenodo.org (step 4 below prepares a new-version draft via the API if preferred).
 
