@@ -22,6 +22,8 @@ independently of the package; the package major version tracks the dataset major
 - Publishing: the teaser takes the documentation PDF from the newest build when the source
   folder has none, and stops without one. The release steps use `publish/zenodo/upload.py`
   instead of an upload by hand.
+- Publishing: `publish/check_manifest.py` compares the copy of the manifest in the Croissant
+  gallery of MLCommons with `docs/metadata.json`, once the dataset is listed there.
 
 ## [3.3.0] - 2026-12-21
 
