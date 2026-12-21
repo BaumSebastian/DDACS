@@ -731,6 +731,44 @@ class TestSkipExisting:
         mock_get.assert_called_once()
 
 
+class TestSharedArguments:
+    """`add_info_arguments` / `add_download_arguments`, as used by sibling CLIs."""
+
+    def test_defaults_come_from_the_spec(self):
+        import dataclasses
+
+        from ddacs.cli import add_download_arguments, add_info_arguments
+        from ddacs.spec import DDACS_SPEC
+
+        spec = dataclasses.replace(DDACS_SPEC, default_version="9.0", default_data_dir="./other")
+        parser = argparse.ArgumentParser(prog="sibling")
+        sub = parser.add_subparsers(dest="command")
+        add_info_arguments(sub.add_parser("info"), spec)
+        download = sub.add_parser("download")
+        add_download_arguments(download, spec)
+        download.add_argument("--own-option", action="store_true")
+
+        assert parser.parse_args(["info", "--files"]).files == "9.0"
+        args = parser.parse_args(["download", "--skip-existing", "--own-option"])
+        assert (args.version, args.out) == ("9.0", "./other")
+        assert args.skip_existing and args.own_option
+
+    def test_ddacs_parser_is_built_from_them(self):
+        from ddacs.cli import DEFAULT_DATA_DIR, DEFAULT_VERSION, build_parser
+
+        args = build_parser().parse_args(["download"])
+        assert (args.version, args.out) == (DEFAULT_VERSION, DEFAULT_DATA_DIR)
+        assert vars(args).keys() >= {
+            "files",
+            "small",
+            "skip_existing",
+            "yes",
+            "quiet",
+            "extract",
+            "remove_zip",
+        }
+
+
 class TestSmallTestSet:
     """Tests for --small flag behavior."""
 

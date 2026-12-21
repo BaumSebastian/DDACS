@@ -5,7 +5,7 @@ All notable changes to the `ddacs` package are documented here. The format follo
 `bumpver` tags. The dataset itself is versioned on DaRUS (doi:10.18419/DARUS-4801)
 independently of the package; the package major version tracks the dataset major.
 
-## [Unreleased]
+## [3.3.0] - 2026-12-21
 
 ### Added
 - `ddacs info --files [VERSION]` lists the files of a dataset version by the names that
@@ -14,6 +14,11 @@ independently of the package; the package major version tracks the dataset major
 - `ddacs download --skip-existing` skips files that are already in the output directory
   with the size and MD5 checksum DaRUS lists, so an interrupted download can be resumed
   and a repeated one fetches only what is missing or changed.
+
+### Changed
+- The options of `info` and `download` are defined in `cli.add_info_arguments` and
+  `cli.add_download_arguments`, so sibling command lines such as `rddac` take them from
+  here instead of repeating them.
 
 ## [3.2.5] - 2026-12-21
 
@@ -131,7 +136,8 @@ independently of the package; the package major version tracks the dataset major
 
 Earlier releases (1.0.x, 2.x) predate this changelog.
 
-[Unreleased]: https://github.com/BaumSebastian/DDACS/compare/3.2.5...HEAD
+[Unreleased]: https://github.com/BaumSebastian/DDACS/compare/3.3.0...HEAD
+[3.3.0]: https://github.com/BaumSebastian/DDACS/compare/3.2.5...3.3.0
 [3.2.5]: https://github.com/BaumSebastian/DDACS/compare/3.2.4...3.2.5
 [3.2.4]: https://github.com/BaumSebastian/DDACS/compare/3.2.3...3.2.4
 [3.2.3]: https://github.com/BaumSebastian/DDACS/compare/3.2.2...3.2.3

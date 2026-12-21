@@ -578,6 +578,75 @@ def cmd_download(args: argparse.Namespace, spec: DatasetSpec = DDACS_SPEC) -> No
         console.print(Panel(message, title="Complete", border_style="green"))
 
 
+def add_info_arguments(parser: argparse.ArgumentParser, spec: DatasetSpec = DDACS_SPEC) -> None:
+    """
+    Add the options of ``info`` to ``parser``.
+
+    Sibling command lines (e.g. ``rddac``) call this with their own spec, so an
+    option added here is available there as well.
+    """
+    parser.add_argument(
+        "--files",
+        nargs="?",
+        const=spec.default_version,
+        metavar="VERSION",
+        help="List the files of a dataset version instead "
+        f"(default: {spec.default_version}), by the names 'download --files' accepts. "
+        "When the output is piped, only the names are printed, one per line.",
+    )
+
+
+def add_download_arguments(parser: argparse.ArgumentParser, spec: DatasetSpec = DDACS_SPEC) -> None:
+    """
+    Add the arguments and options of ``download`` to ``parser``.
+
+    Shared with sibling command lines in the same way as :func:`add_info_arguments`.
+    """
+    parser.add_argument(
+        "version",
+        nargs="?",
+        default=spec.default_version,
+        help=f"Dataset version (default: {spec.default_version})",
+    )
+    parser.add_argument("--files", nargs="+", metavar="FILE", help="Specific filenames to download")
+    parser.add_argument(
+        "--small",
+        action="store_true",
+        help="Download small test set for demos/testing",
+    )
+    parser.add_argument(
+        "--out",
+        metavar="PATH",
+        default=spec.default_data_dir,
+        help=f"Output directory (default: {spec.default_data_dir})",
+    )
+    parser.add_argument(
+        "--skip-existing",
+        action="store_true",
+        help="Skip files that are already in the output directory with the size and MD5 "
+        "checksum DaRUS lists; partial or outdated files are downloaded again. "
+        "Skipped zips are not extracted again.",
+    )
+    parser.add_argument("-y", "--yes", action="store_true", help="Skip confirmation prompt")
+    parser.add_argument(
+        "-q",
+        "--quiet",
+        action="store_true",
+        help="Suppress all output and progress display; implies --yes (runs unattended). "
+        "Errors are still reported on stderr.",
+    )
+    parser.add_argument(
+        "--extract",
+        action="store_true",
+        help="Extract downloaded zip files into the same directory as the zip.",
+    )
+    parser.add_argument(
+        "--remove-zip",
+        action="store_true",
+        help="Delete the zip file after a successful extraction (only with --extract).",
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     """The ``ddacs`` argument parser (also used to render the CLI reference)."""
     parser = argparse.ArgumentParser(
@@ -594,66 +663,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="Show dataset info and versions",
         description="Display dataset metadata and the available versions with their notes.",
     )
-    info_parser.add_argument(
-        "--files",
-        nargs="?",
-        const=DEFAULT_VERSION,
-        metavar="VERSION",
-        help="List the files of a dataset version instead "
-        f"(default: {DEFAULT_VERSION}), by the names 'download --files' accepts. "
-        "When the output is piped, only the names are printed, one per line.",
-    )
+    add_info_arguments(info_parser)
 
     dl_parser = subparsers.add_parser(
         "download",
         help="Download dataset files",
         description="Download DDACS dataset files from DaRUS repository.",
     )
-    dl_parser.add_argument(
-        "version",
-        nargs="?",
-        default=DEFAULT_VERSION,
-        help=f"Dataset version (default: {DEFAULT_VERSION})",
-    )
-    dl_parser.add_argument(
-        "--files", nargs="+", metavar="FILE", help="Specific filenames to download"
-    )
-    dl_parser.add_argument(
-        "--small",
-        action="store_true",
-        help="Download small test set for demos/testing",
-    )
-    dl_parser.add_argument(
-        "--out",
-        metavar="PATH",
-        default=DEFAULT_DATA_DIR,
-        help=f"Output directory (default: {DEFAULT_DATA_DIR})",
-    )
-    dl_parser.add_argument(
-        "--skip-existing",
-        action="store_true",
-        help="Skip files that are already in the output directory with the size and MD5 "
-        "checksum DaRUS lists; partial or outdated files are downloaded again. "
-        "Skipped zips are not extracted again.",
-    )
-    dl_parser.add_argument("-y", "--yes", action="store_true", help="Skip confirmation prompt")
-    dl_parser.add_argument(
-        "-q",
-        "--quiet",
-        action="store_true",
-        help="Suppress all output and progress display; implies --yes (runs unattended). "
-        "Errors are still reported on stderr.",
-    )
-    dl_parser.add_argument(
-        "--extract",
-        action="store_true",
-        help="Extract downloaded zip files into the same directory as the zip.",
-    )
-    dl_parser.add_argument(
-        "--remove-zip",
-        action="store_true",
-        help="Delete the zip file after a successful extraction (only with --extract).",
-    )
+    add_download_arguments(dl_parser)
     return parser
 
 
