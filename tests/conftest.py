@@ -5,10 +5,13 @@ Three tiers of data:
 * ``synthetic_data_dir`` — hand-built ~few-KB Croissant dataset constructed
   programmatically. Offline, isolated, used for unit tests of the new public
   surface (`load`, `add_view`, `open_h5`, `inspect_h5`, `DDACSDataset`).
-* ``small_data_dir`` — `ddacs download --small` against DaRUS, run once per
-  pytest session. Picks up ``DARUS_API_TOKEN`` from ``.env`` if present so
-  tests work against the current draft; falls back to the public version
-  otherwise. Skipped when the download fails.
+* ``small_data_dir`` — the small bundle of `ddacs download --small`, taken from a
+  local cache (``DDACS_SMALL_DATA_DIR``, default ``/mnt/data/datasets/ddacs_small``)
+  without any network access. Without the cache the tests are skipped, so a test
+  run never downloads from DaRUS on its own; set ``DDACS_RUN_DOWNLOAD_TESTS`` to
+  download the bundle (22 MB) once per pytest session. That download picks up
+  ``DARUS_API_TOKEN`` from ``.env`` if present so tests work against the current
+  draft, and is skipped when it fails.
 * ``rddac_data_dir`` — a local path expected to contain ``h5/rddac.zip``
   (the RDDAC sub-study block of simulations). Defaults to ``/tmp/ddacs_real`` and can be
   overridden via ``DDACS_TEST_DATA_DIR``. Skipped when the file is missing.
@@ -245,15 +248,24 @@ def synthetic_data_dir(tmp_path_factory) -> Path:
 @pytest.fixture(scope="session")
 def small_data_dir(tmp_path_factory) -> Path:
     """The small bundle — cached at DDACS_SMALL_DATA_DIR (default
-    /mnt/data/datasets/ddacs_small), download-as-update into a tmp dir
-    otherwise. A warm cache means zero network per test run."""
+    /mnt/data/datasets/ddacs_small). A warm cache means zero network per test
+    run. Without it the tests skip, unless DDACS_RUN_DOWNLOAD_TESTS is set:
+    then the bundle (22 MB) is downloaded from DaRUS into a tmp dir."""
     cache = Path(os.environ.get("DDACS_SMALL_DATA_DIR", "/mnt/data/datasets/ddacs_small"))
     required = ["metadata.json", "process_parameters.csv", "h5/258864.zip"]
     try:
         if all((cache / name).is_file() for name in required):
             return cache
     except OSError:
-        pass  # cache unreadable (permissions/sandbox) -> fresh download below
+        pass  # cache unreadable (permissions/sandbox) -> treated as missing
+
+    # Every file fetched from DaRUS counts as a download of the dataset, so a plain
+    # test run (locally or in CI) does not download.
+    if not os.environ.get("DDACS_RUN_DOWNLOAD_TESTS"):
+        pytest.skip(
+            f"small bundle not cached at {cache}; set DDACS_RUN_DOWNLOAD_TESTS=1 "
+            "to download it (22 MB)"
+        )
 
     out = tmp_path_factory.mktemp("ddacs_small")
     import sys

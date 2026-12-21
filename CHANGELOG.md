@@ -12,6 +12,11 @@ independently of the package; the package major version tracks the dataset major
   changelog section of that version, written by `publish/release_notes.py`.
 - Documentation: the start page shows the DaRUS file download count.
 
+### Changed
+- Tests: the sample bundle is downloaded from DaRUS only when `DDACS_RUN_DOWNLOAD_TESTS` is
+  set. Without it the tests that need the bundle use a local cache or are skipped, so
+  test runs, also the ones on GitHub, no longer count as dataset downloads.
+
 ## [3.3.0] - 2026-12-21
 
 ### Added
