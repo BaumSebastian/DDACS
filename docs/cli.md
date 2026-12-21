@@ -72,6 +72,9 @@ ddacs download --out /path/to/data
 # Download specific files only
 ddacs download --files {{ small_test_files() }}
 
+# Repeat or resume a download: files that are already complete are skipped
+ddacs download --skip-existing
+
 # Extract the zip files in place, keep the zip alongside
 ddacs download --extract
 
@@ -83,6 +86,8 @@ ddacs download --small --quiet
 ```
 
 `--quiet` silences the rich panels, tables and progress bars and skips the confirmation prompt, so it is convenient for scripts and CI. Download or extraction failures are still printed to stderr. It applies to `ddacs download` only; `ddacs info` has no quiet mode.
+
+`--skip-existing` compares every file in the output directory with the size and MD5 checksum that DaRUS lists for it. A file that matches is skipped; a partial, changed or missing file is downloaded again. Computing the checksum reads the whole file, which takes a few minutes for one of the large zips and is still far quicker than downloading it. Skipped zips are not extracted again, and a zip deleted with `--remove-zip` no longer counts as downloaded.
 
 After `--extract --remove-zip`, the HDF5 files are no longer wrapped in zips and `mlcroissant` cannot resolve the FileSet. See the [Loose HDF5 recipe](tutorials/loose-h5.md) for the appropriate iteration pattern in that case.
 

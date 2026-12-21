@@ -10,6 +10,7 @@ Usage:
     ddacs download                          # Download published files; zips stay zipped
     ddacs download --small                  # Download the small sample bundle
     ddacs download --files a.zip            # Download specific files
+    ddacs download --skip-existing          # Skip files that are already downloaded
     ddacs download --extract                # Also extract zips into their directory
     ddacs download --extract --remove-zip   # Extract and delete the zip afterwards
     ddacs download --quiet                  # No output/progress; implies --yes
@@ -21,6 +22,7 @@ Zip files are kept by default so they remain readable in place via mlcroissant
 __version__ = "3.2.5"
 
 import argparse
+import hashlib
 import os
 import re
 import zipfile
@@ -119,6 +121,60 @@ def _get_file_info(file_meta: dict, original: bool = True) -> tuple[str, int]:
     if original and "originalFileName" in df:
         return df["originalFileName"], df.get("originalFileSize", df["filesize"])
     return df["filename"], df["filesize"]
+
+
+def _md5(path: str, on_chunk=None) -> str:
+    """MD5 of a local file, read in chunks; ``on_chunk`` gets the size of each chunk."""
+    digest = hashlib.md5()
+    with open(path, "rb") as f:
+        while chunk := f.read(1 << 20):
+            digest.update(chunk)
+            if on_chunk:
+                on_chunk(len(chunk))
+    return digest.hexdigest()
+
+
+def _already_downloaded(files: list[dict], out: str, quiet: bool = False) -> list[dict]:
+    """
+    Return the files whose copy in ``out`` is the file DaRUS lists.
+
+    A local file counts only if both its size and its MD5 checksum match the
+    DaRUS metadata, so a partial or outdated copy is downloaded again. Files
+    without an MD5 in the metadata cannot be verified and are never returned.
+
+    Args:
+        files: File metadata dicts from the DaRUS API.
+        out: Output directory of the download.
+        quiet: Disable the progress display.
+    """
+    candidates = []
+    for f in files:
+        name, size = _get_file_info(f)
+        path = os.path.join(out, f.get("directoryLabel", ""), name)
+        md5 = f["dataFile"].get("md5")
+        if md5 and os.path.isfile(path) and os.path.getsize(path) == size:
+            candidates.append((f, path, size, md5))
+    if not candidates:
+        return []
+
+    verified = []
+    console.print()
+    console.print("Checking local files against the DaRUS checksums ...")
+    with Progress(
+        TextColumn("[bold blue]{task.fields[filename]}", justify="right"),
+        BarColumn(bar_width=40),
+        "[progress.percentage]{task.percentage:>3.1f}%",
+        DownloadColumn(),
+        TransferSpeedColumn(),
+        TimeRemainingColumn(),
+        console=console,
+        disable=quiet,
+    ) as progress:
+        for f, path, size, md5 in candidates:
+            task = progress.add_task("verify", filename=os.path.basename(path)[:30], total=size)
+            if _md5(path, lambda n: progress.update(task, advance=n)) == md5:
+                verified.append(f)
+    return verified
 
 
 def _compute_changes(current_files: set[str], previous_files: set[str]) -> list[str]:
@@ -294,8 +350,8 @@ def cmd_download(args: argparse.Namespace, spec: DatasetSpec = DDACS_SPEC) -> No
 
     Args:
         args: Parsed command-line arguments containing version, output path,
-              and download options (files, small, extract, remove_zip, yes,
-              quiet).
+              and download options (files, small, skip_existing, extract,
+              remove_zip, yes, quiet).
     """
     # --quiet silences all decorative output and progress bars and implies
     # --yes so the download runs unattended (errors still go to stderr).
@@ -364,6 +420,29 @@ def cmd_download(args: argparse.Namespace, spec: DatasetSpec = DDACS_SPEC) -> No
         return
 
     selected_files.sort(key=lambda f: f["dataFile"]["filesize"])
+
+    # --skip-existing: leave out every file whose local copy is verified.
+    skipped = []
+    if getattr(args, "skip_existing", False):
+        skipped = _already_downloaded(selected_files, args.out, quiet=args.quiet)
+    if skipped:
+        skipped_ids = {f["dataFile"]["id"] for f in skipped}
+        selected_files = [f for f in selected_files if f["dataFile"]["id"] not in skipped_ids]
+        skipped_bytes = sum(_get_file_info(f, original)[1] for f in skipped)
+        console.print(
+            f"[green]Already downloaded:[/green] {len(skipped)} file(s), "
+            f"{format_size(skipped_bytes)} (size and checksum match, skipped)"
+        )
+        if not selected_files:
+            console.print()
+            console.print(
+                Panel(
+                    "[green]All selected files are already downloaded.[/green]",
+                    title="Nothing to download",
+                    border_style="green",
+                )
+            )
+            return
 
     table = Table(title="Files to Download", header_style="bold cyan")
     table.add_column("Filename", max_width=40)
@@ -493,13 +572,10 @@ def cmd_download(args: argparse.Namespace, spec: DatasetSpec = DDACS_SPEC) -> No
             Panel("\n".join(summary_lines), title="Complete with errors", border_style="yellow")
         )
     else:
-        console.print(
-            Panel(
-                f"[green]Successfully downloaded {success_count} file(s)[/green]",
-                title="Complete",
-                border_style="green",
-            )
-        )
+        message = f"[green]Successfully downloaded {success_count} file(s)[/green]"
+        if skipped:
+            message += f"\nSkipped {len(skipped)} file(s) that were already downloaded"
+        console.print(Panel(message, title="Complete", border_style="green"))
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -552,6 +628,13 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="PATH",
         default=DEFAULT_DATA_DIR,
         help=f"Output directory (default: {DEFAULT_DATA_DIR})",
+    )
+    dl_parser.add_argument(
+        "--skip-existing",
+        action="store_true",
+        help="Skip files that are already in the output directory with the size and MD5 "
+        "checksum DaRUS lists; partial or outdated files are downloaded again. "
+        "Skipped zips are not extracted again.",
     )
     dl_parser.add_argument("-y", "--yes", action="store_true", help="Skip confirmation prompt")
     dl_parser.add_argument(

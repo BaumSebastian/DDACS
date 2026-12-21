@@ -11,6 +11,9 @@ independently of the package; the package major version tracks the dataset major
 - `ddacs info --files [VERSION]` lists the files of a dataset version by the names that
   `ddacs download --files` accepts, with size and description. Piped or redirected, it
   prints the names only, one per line.
+- `ddacs download --skip-existing` skips files that are already in the output directory
+  with the size and MD5 checksum DaRUS lists, so an interrupted download can be resumed
+  and a repeated one fetches only what is missing or changed.
 
 ## [3.2.5] - 2026-12-21
 

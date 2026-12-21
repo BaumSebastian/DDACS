@@ -585,6 +585,152 @@ class TestCmdDownload:
         assert "cancelled" in captured.out.lower()
 
 
+def _version_with(*files):
+    return {
+        "versionNumber": 3,
+        "versionMinorNumber": 0,
+        "versionState": "RELEASED",
+        "lastUpdateTime": "2026-01-01T00:00:00Z",
+        "license": {"name": "CC BY 4.0"},
+        "files": list(files),
+    }
+
+
+def _darus_file(file_id, name, content, folder=None, **extra):
+    """File metadata as DaRUS lists it for a file with this content."""
+    import hashlib
+
+    data = {"id": file_id, "filename": name, "filesize": len(content), **extra}
+    data.setdefault("md5", hashlib.md5(content).hexdigest())
+    meta = {"dataFile": {k: v for k, v in data.items() if v is not None}}
+    if folder:
+        meta["directoryLabel"] = folder
+    return meta
+
+
+def _download_args(out, **overrides):
+    values = dict(
+        version="3.0",
+        token=None,
+        files=None,
+        small=False,
+        out=str(out),
+        yes=True,
+        extract=False,
+        remove_zip=False,
+        quiet=False,
+        skip_existing=True,
+    )
+    return argparse.Namespace(**{**values, **overrides})
+
+
+def _response(content):
+    response = MagicMock()
+    response.headers = {"content-length": str(len(content))}
+    response.iter_content = MagicMock(return_value=[content])
+    response.__enter__ = MagicMock(return_value=response)
+    response.__exit__ = MagicMock(return_value=False)
+    return response
+
+
+@patch("ddacs.cli.requests.get")
+@patch("ddacs.cli._api_get")
+class TestSkipExisting:
+    """Tests for `ddacs download --skip-existing`."""
+
+    def test_parser_flag(self, mock_api_get, mock_get):
+        from ddacs.cli import build_parser
+
+        parser = build_parser()
+        assert parser.parse_args(["download"]).skip_existing is False
+        assert parser.parse_args(["download", "--skip-existing"]).skip_existing is True
+
+    def test_verified_file_is_not_downloaded(self, mock_api_get, mock_get, tmp_path, capsys):
+        (tmp_path / "h5").mkdir()
+        (tmp_path / "h5" / "a.zip").write_bytes(b"complete")
+        mock_api_get.return_value = _version_with(_darus_file(1, "a.zip", b"complete", "h5"))
+
+        cmd_download(_download_args(tmp_path))
+
+        mock_get.assert_not_called()
+        out = capsys.readouterr().out
+        assert "Already downloaded" in out and "Nothing to download" in out
+
+    def test_only_the_missing_file_is_downloaded(self, mock_api_get, mock_get, tmp_path, capsys):
+        (tmp_path / "a.zip").write_bytes(b"complete")
+        mock_api_get.return_value = _version_with(
+            _darus_file(1, "a.zip", b"complete"), _darus_file(2, "b.zip", b"new file")
+        )
+        mock_get.return_value = _response(b"new file")
+
+        cmd_download(_download_args(tmp_path))
+
+        assert mock_get.call_count == 1 and "/datafile/2" in mock_get.call_args.args[0]
+        assert (tmp_path / "b.zip").read_bytes() == b"new file"
+        assert "Skipped 1 file(s)" in capsys.readouterr().out
+
+    def test_same_size_but_other_content_is_downloaded_again(
+        self, mock_api_get, mock_get, tmp_path
+    ):
+        (tmp_path / "a.zip").write_bytes(b"outdated")
+        mock_api_get.return_value = _version_with(_darus_file(1, "a.zip", b"complete"))
+        mock_get.return_value = _response(b"complete")
+
+        cmd_download(_download_args(tmp_path))
+
+        assert (tmp_path / "a.zip").read_bytes() == b"complete"
+
+    def test_partial_file_is_downloaded_again(self, mock_api_get, mock_get, tmp_path):
+        (tmp_path / "a.zip").write_bytes(b"comp")
+        mock_api_get.return_value = _version_with(_darus_file(1, "a.zip", b"complete"))
+        mock_get.return_value = _response(b"complete")
+
+        with patch("ddacs.cli._md5") as md5:  # the size already differs, no need to read the file
+            cmd_download(_download_args(tmp_path))
+
+        md5.assert_not_called()
+        assert (tmp_path / "a.zip").read_bytes() == b"complete"
+
+    def test_file_without_checksum_is_downloaded_again(self, mock_api_get, mock_get, tmp_path):
+        (tmp_path / "a.zip").write_bytes(b"complete")
+        mock_api_get.return_value = _version_with(_darus_file(1, "a.zip", b"complete", md5=None))
+        mock_get.return_value = _response(b"complete")
+
+        cmd_download(_download_args(tmp_path))
+
+        mock_get.assert_called_once()
+
+    def test_csv_is_compared_with_the_original_upload(self, mock_api_get, mock_get, tmp_path):
+        """DaRUS lists an ingested csv as .tab, with size and md5 of the uploaded csv."""
+        import hashlib
+
+        csv = b"index,geometry\n1,concave\n"
+        (tmp_path / "p.csv").write_bytes(csv)
+        mock_api_get.return_value = _version_with(
+            _darus_file(
+                1,
+                "p.tab",
+                b"converted table",
+                md5=hashlib.md5(csv).hexdigest(),
+                originalFileName="p.csv",
+                originalFileSize=len(csv),
+            )
+        )
+
+        cmd_download(_download_args(tmp_path))
+
+        mock_get.assert_not_called()
+
+    def test_without_the_flag_everything_is_downloaded(self, mock_api_get, mock_get, tmp_path):
+        (tmp_path / "a.zip").write_bytes(b"complete")
+        mock_api_get.return_value = _version_with(_darus_file(1, "a.zip", b"complete"))
+        mock_get.return_value = _response(b"complete")
+
+        cmd_download(_download_args(tmp_path, skip_existing=False))
+
+        mock_get.assert_called_once()
+
+
 class TestSmallTestSet:
     """Tests for --small flag behavior."""
 
