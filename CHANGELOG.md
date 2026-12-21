@@ -16,6 +16,9 @@ independently of the package; the package major version tracks the dataset major
 - Tests: the sample bundle is downloaded from DaRUS only when `DDACS_RUN_DOWNLOAD_TESTS` is
   set. Without it the tests that need the bundle use a local cache or are skipped, so
   test runs, also the ones on GitHub, no longer count as dataset downloads.
+- Publishing: the Zenodo record takes its version from `docs/metadata.json`, and
+  `publish/check_manifest.py` reports when DaRUS or Zenodo show another dataset version
+  than the manifest describes. Tests keep the version in the citations equal to it.
 
 ## [3.3.0] - 2026-12-21
 

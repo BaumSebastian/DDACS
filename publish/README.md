@@ -60,7 +60,7 @@ DDACS_TEASER_SRC=$SRC ./publish/kaggle/upload.sh version
 HF_REPO=BaumSebastian/ddacs-teaser DDACS_TEASER_SRC=$SRC ./publish/huggingface/upload.sh
 
 # 4. Zenodo (creates a new-version DRAFT of the record; review and publish on zenodo.org)
-ZENODO_API_TOKEN=... DDACS_TEASER_SRC=$SRC python publish/zenodo/upload.py --version 3.0
+ZENODO_API_TOKEN=... DDACS_TEASER_SRC=$SRC python publish/zenodo/upload.py
 ```
 
 That's it. Re-run any of them to update that target.

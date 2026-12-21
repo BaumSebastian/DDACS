@@ -216,3 +216,50 @@ def test_repository_manifest_links_every_file():
     assert len(urls) == len(set(urls)) == 22
     prefix = "https://darus.uni-stuttgart.de/api/access/datafile/"
     assert all(url.removeprefix(prefix).split("?")[0].isdigit() for url in urls)
+
+
+class TestDatasetVersion:
+    """The dataset version is written once, in the manifest. Nothing else may disagree."""
+
+    root = Path(__file__).resolve().parents[1]
+
+    def _manifest_version(self) -> str:
+        return json.loads((self.root / "docs" / "metadata.json").read_text())["version"]
+
+    def test_package_default_is_the_manifest_version(self):
+        from ddacs.spec import DDACS_SPEC
+
+        assert DDACS_SPEC.default_version == self._manifest_version()
+
+    def test_zenodo_settings_have_no_version_of_their_own(self):
+        # publish/zenodo/upload.py takes the version from the manifest.
+        settings = json.loads((self.root / "publish" / "zenodo" / "metadata.json").read_text())
+        assert "version" not in settings["metadata"]
+
+    def test_citations_name_the_manifest_version(self):
+        import re
+
+        for name in ("README.md", "docs/index.md", "publish/teaser/README.md"):
+            text = (self.root / name).read_text()
+            for cited in re.findall(r"version\s*=\s*\{([^}]+)\}", text):
+                assert cited == self._manifest_version(), f"{name} cites dataset version {cited}"
+
+    def test_checker_reports_another_version(self, tmp_path):
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location(
+            "check_manifest", self.root / "publish/check_manifest.py"
+        )
+        checker = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(checker)
+        manifest = tmp_path / "metadata.json"
+        manifest.write_text('{"version": "2.0"}')
+
+        assert checker.version_problems(manifest, "2.0", major_only=False) == []
+        assert checker.version_problems(manifest, "2.3", major_only=True) == []  # DaRUS 2.3
+        assert checker.version_problems(manifest, None, major_only=False) == []  # no version there
+        assert checker.version_problems(manifest, "1.0", major_only=False) == [
+            "version: shows 1.0, the manifest describes 2.0"
+        ]
+        assert checker.version_problems(manifest, "", major_only=False)  # field left empty
+        assert checker.version_problems(manifest, "3.0", major_only=True)

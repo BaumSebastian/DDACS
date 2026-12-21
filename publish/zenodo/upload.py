@@ -22,7 +22,7 @@ Env:
 Usage:
   python publish/zenodo/upload.py                    # draft only — review on the site
   python publish/zenodo/upload.py --publish          # draft + publish
-  python publish/zenodo/upload.py --publish --version 3.0
+  python publish/zenodo/upload.py --publish --version 3.0   # stops if docs/metadata.json is not 3.0
 """
 
 from __future__ import annotations
@@ -101,7 +101,11 @@ def main() -> None:
     p.add_argument(
         "--publish", action="store_true", help="publish after upload (else leave as draft)"
     )
-    p.add_argument("--version", default=None, help="version string for the record metadata")
+    p.add_argument(
+        "--version",
+        default=None,
+        help="optional check: must equal the version in docs/metadata.json",
+    )
     args = p.parse_args()
 
     subprocess.run([str(PUB / "stage_teaser.sh")], check=True)  # always, staged files can be old
@@ -111,8 +115,13 @@ def main() -> None:
     metadata["publication_date"] = (
         date.today().isoformat()
     )  # the day of this upload, not a fixed date
-    if args.version:
-        metadata["version"] = args.version
+    # The record shows the dataset version of the manifest, so the number is written in one place.
+    manifest_version = json.loads((PUB.parent / "docs" / "metadata.json").read_text())["version"]
+    if args.version and args.version != manifest_version:
+        sys.exit(
+            f"--version {args.version} is not the version in docs/metadata.json ({manifest_version})."
+        )
+    metadata["version"] = manifest_version
 
     draft = new_draft(config.get("record_id"))
     bucket = draft["links"]["bucket"]
