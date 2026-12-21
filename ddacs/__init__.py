@@ -15,7 +15,7 @@ Examples:
     ...     ddacs.inspect_h5(f)
 """
 
-__version__ = "3.2.4"
+__version__ = "3.2.5"
 
 from . import streaming
 from .croissant import add_view, load
