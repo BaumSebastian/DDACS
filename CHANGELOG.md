@@ -19,6 +19,9 @@ independently of the package; the package major version tracks the dataset major
 - Publishing: the Zenodo record takes its version from `docs/metadata.json`, and
   `publish/check_manifest.py` reports when DaRUS or Zenodo show another dataset version
   than the manifest describes. Tests keep the version in the citations equal to it.
+- Publishing: the teaser takes the documentation PDF from the newest build when the source
+  folder has none, and stops without one. The release steps use `publish/zenodo/upload.py`
+  instead of an upload by hand.
 
 ## [3.3.0] - 2026-12-21
 

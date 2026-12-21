@@ -43,13 +43,16 @@ cp "$ROOT/docs/metadata.json"       "$STAGE/data/metadata.json"
 cp -L "$SRC/process_parameters.csv" "$STAGE/data/process_parameters.csv"
 cp -L "$SRC/h5/${SAMPLE_ID}.zip"    "$STAGE/data/h5/${SAMPLE_ID}.zip"
 
-# Documentation PDF — include it when present in the source dir.
-if [ -e "$SRC/ddacs_documentation.pdf" ]; then
-  cp -L "$SRC/ddacs_documentation.pdf" "$STAGE/ddacs_documentation.pdf"
-  echo "Included ddacs_documentation.pdf"
-else
-  echo "note: ddacs_documentation.pdf not in $SRC — skipping" >&2
+# Documentation PDF: from the source dir, else the newest build in .helper, which is the
+# one the upload puts on DaRUS. The check below compares it with the manifest.
+PDF="$SRC/ddacs_documentation.pdf"
+[ -e "$PDF" ] || PDF="$(ls "$ROOT"/.helper/v*/documentation/ddacs_documentation.pdf 2>/dev/null | sort -V | tail -n 1)"
+if [ -z "$PDF" ] || [ ! -e "$PDF" ]; then
+  echo "ddacs_documentation.pdf not found in $SRC or .helper/v*/documentation" >&2
+  exit 1
 fi
+cp -L "$PDF" "$STAGE/ddacs_documentation.pdf"
+echo "Included ddacs_documentation.pdf (from $PDF)"
 
 # Refuse to stage files of another dataset version than the manifest describes.
 python3 - "$STAGE" <<'PY'

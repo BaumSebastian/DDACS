@@ -27,15 +27,21 @@ the CI fetch reads DaRUS anonymously at tag time.
 ```bash
 # 1. DaRUS: upload the data files to the draft
 python .helper/v3/upload.py push
-# 2. DaRUS: build metadata.json from the draft, upload it last, check the draft
-#    (leave out --apply for a preview)
+# 2. DaRUS: build the PDF and put it on the draft, build metadata.json from the draft,
+#    upload it last, check the draft (leave out --apply for a preview)
 python .helper/v3/upload.py manifest --version 4.0 --apply
 # 3. review the draft on DaRUS and click Publish once
 # 4. commit docs/metadata.json, then push the release tag
-# 5. Zenodo: upload the teaser files by hand, with docs/metadata.json as croissant.json
+# 5. Zenodo: create the draft of the new version from the same files, then publish it there
+ZENODO_API_TOKEN=... python publish/zenodo/upload.py
 # 6. check both
 python publish/check_manifest.py
 ```
+
+Nothing is written or copied by hand. The documentation PDF is built in step 2 with the
+version of the release in its citation. Step 5 takes `metadata.json` from the repository
+and stops if the sample or the PDF is not the file the manifest describes. The Zenodo
+version field comes from `docs/metadata.json`.
 
 `metadata.json` links to the files on DaRUS, and a file gets its link when it is
 uploaded to the draft. So the data files go first, step 2 builds `metadata.json`
