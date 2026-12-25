@@ -11,6 +11,7 @@
 [![DOI](https://img.shields.io/badge/DOI-10.18419%2FDARUS--4801-blue.svg)](https://doi.org/10.18419/DARUS-4801)
 [![DaRUS file downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdarus.uni-stuttgart.de%2Fapi%2Fdatasets%2F%3ApersistentId%2Fdownload%2Fcount%3FpersistentId%3Ddoi%3A10.18419%2FDARUS-4801&query=%24.downloadCount&label=DaRUS%20file%20downloads&color=blue)](https://doi.org/10.18419/DARUS-4801)
 [![Paper](https://img.shields.io/badge/paper-MATEC%20Web%20Conf.-red.svg)](https://www.matec-conferences.org/articles/matecconf/abs/2025/02/matecconf_iddrg2025_01090/matecconf_iddrg2025_01090.html)
+[![Project: SPP 2422](https://img.shields.io/badge/project-SPP_2422-orange.svg)](https://www.ifu.uni-stuttgart.de/en/spp-2422/teilprojekte/page-00004/)
 
 <div align="center">
 
@@ -48,6 +49,7 @@ A Croissant-native Python package for accessing the [DDACS Dataset](https://daru
 - [Tutorials](#tutorials)
 - [Version compatibility](#version-compatibility)
 - [Citation](#citation)
+- [Related links](#related-links)
 - [Development](#development)
 - [License](#license)
 
@@ -183,6 +185,13 @@ If you use this dataset or code in your research, please cite both the dataset a
   url={https://www.matec-conferences.org/articles/matecconf/abs/2025/02/matecconf_iddrg2025_01090/matecconf_iddrg2025_01090.html}
 }
 ```
+
+## Related links
+
+- [Research project](https://www.ifu.uni-stuttgart.de/en/spp-2422/teilprojekte/page-00004/): subproject 09 of the priority programme SPP 2422 at the Institute for Metal Forming Technology (IFU), University of Stuttgart.
+- [SPP 2422](https://www.ifu.uni-stuttgart.de/en/spp-2422/): the priority programme *Data-Driven Process Modelling in Forming Technology*.
+- [RDDAC](https://github.com/BaumSebastian/RDDAC): 9,000 produced parts of this process with their measurements, with their own [documentation](https://rddac.readthedocs.io) and [dataset](https://doi.org/10.18419/DARUS-5589).
+- DDACS: [documentation](https://ddacs.readthedocs.io), [dataset on DaRUS](https://doi.org/10.18419/DARUS-4801), [paper](https://doi.org/10.1051/matecconf/202540801090), [source code](https://github.com/BaumSebastian/DDACS).
 
 ## Development
 

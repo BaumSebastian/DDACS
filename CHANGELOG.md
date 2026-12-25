@@ -8,6 +8,8 @@ independently of the package; the package major version tracks the dataset major
 ## [Unreleased]
 
 ### Added
+- Documentation: the README and the start page link the research project (SPP 2422,
+  subproject 09) with a badge and a section *Related links*.
 - Publishing: a minor or major release (tag `X.Y.0`) gets a release page on GitHub with the
   changelog section of that version, written by `publish/release_notes.py`.
 - Documentation: the start page shows the DaRUS file download count.

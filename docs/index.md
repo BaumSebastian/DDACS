@@ -81,3 +81,10 @@ For training the [PyTorch tutorial](tutorials/pytorch.md) wraps the same data in
   doi={10.1051/matecconf/202540801090}
 }
 ```
+
+## Related links
+
+- [Research project](https://www.ifu.uni-stuttgart.de/en/spp-2422/teilprojekte/page-00004/): subproject 09 of the priority programme SPP 2422 at the Institute for Metal Forming Technology (IFU), University of Stuttgart.
+- [SPP 2422](https://www.ifu.uni-stuttgart.de/en/spp-2422/): the priority programme *Data-Driven Process Modelling in Forming Technology*.
+- [RDDAC](https://github.com/BaumSebastian/RDDAC): 9,000 produced parts of this process with their measurements, with their own [documentation](https://rddac.readthedocs.io) and [dataset](https://doi.org/10.18419/DARUS-5589).
+- DDACS: [documentation](https://ddacs.readthedocs.io), [dataset on DaRUS](https://doi.org/10.18419/DARUS-4801), [paper](https://doi.org/10.1051/matecconf/202540801090), [source code](https://github.com/BaumSebastian/DDACS).
